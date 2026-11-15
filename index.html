@@ -135,6 +135,31 @@ footer{background:var(--ink);color:#eee7d9;text-align:center;padding:36px 20px;f
 <article class="card"><img src="assets/Luxury Lighting E-Commerce Homepage.jpg" alt="Premium home decor"><div><h3>Home Décor</h3><p>Refined finishing touches for a home that feels distinctly yours.</p></div></article>
 </div></div></section>
 <section class="section" id="products"><div class="inner"><div class="heading"><span class="kicker">Newly added catalogue models</span><h2>Shop wall lights</h2><p>Choose a model and contact AADHYAMS on WhatsApp to confirm availability, finish and delivery.</p></div>
+  <div style="margin:15px 0;">
+  <input type="search" id="productSearch"
+    placeholder="🔍 Search lights, model number..."
+    style="width:100%;padding:15px;border:1px solid #d4af37;border-radius:10px;font-size:16px;box-sizing:border-box;">
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const search = document.getElementById("productSearch");
+  const products = document.querySelectorAll("#products .product");
+
+  search.addEventListener("input", function () {
+    const query = search.value.toLowerCase().trim();
+
+    products.forEach(function (product) {
+      const text = (
+        product.innerText + " " +
+        (product.querySelector("img")?.alt || "")
+      ).toLowerCase();
+
+      product.style.display = text.includes(query) ? "" : "none";
+    });
+  });
+});
+</script>
 <div class="products">
 <article class="product"><img src="catalogue/668-GD.jpg" alt="668 GD gold LED wall light"><div class="product-info"><div class="model">Model 668/GD</div><h3>Gold 3C LED Wall Light</h3><div class="specs">600 mm / 800 mm · Metal + Acrylic + Tube Profile · 3C LED</div><div class="price">₹3,000 (600 mm) · ₹4,000 (800 mm)</div><a class="order" href="https://wa.me/918595403090?text=I%20am%20interested%20in%20Model%20668%2FGD">Enquire on WhatsApp</a></div></article>
 <article class="product"><img src="catalogue/998.jpg" alt="998 gold LED wall light"><div class="product-info"><div class="model">Model 998</div><h3>Gold Twin LED Wall Light</h3><div class="specs">600 mm · Metal body · 3C LED</div><div class="price">₹2,600</div><a class="order" href="https://wa.me/918595403090?text=I%20am%20interested%20in%20Model%20998">Enquire on WhatsApp</a></div></article>
