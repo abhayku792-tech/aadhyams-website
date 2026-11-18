@@ -144,8 +144,7 @@ style="width:100%;padding:14px;border:1px solid #d4af37;border-radius:10px;font-
 <script>
 document.addEventListener("DOMContentLoaded", function () {
   const search = document.getElementById("productSearch");
-  const products = document.querySelectorAll("#products .product");
-
+const products = document.querySelectorAll("#products .product, #cob-led .cob-card");
   search.addEventListener("input", function () {
     const query = search.value.toLowerCase().trim();
 
