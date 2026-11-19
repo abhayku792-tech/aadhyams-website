@@ -142,22 +142,54 @@ style="width:100%;padding:14px;border:1px solid #d4af37;border-radius:10px;font-
 <section class="section" id="products"><div class="inner"><div class="heading"><span class="kicker">Newly added catalogue models</span><h2>Shop wall lights</h2><p>Choose a model and contact AADHYAMS on WhatsApp to confirm availability, finish and delivery.</p></div>
 
 <script>
+
 document.addEventListener("DOMContentLoaded", function () {
   const search = document.getElementById("productSearch");
-const products = document.querySelectorAll("#products .product, #cob-led .cob-card");
+  const products = document.querySelectorAll(
+    "#products .product, #cob-led .cob-card"
+  );
+
+  if (!search) return;
+
   search.addEventListener("input", function () {
     const query = search.value.toLowerCase().trim();
 
+    const terms = query.split(/[\s\/-]+/)
+      .filter(Boolean)
+      .map(term => term.replace(/^[a-z]+(?=\d)/, ""));
+
+    let firstMatch = null;
+
     products.forEach(function (product) {
+      const img = product.querySelector("img");
       const text = (
         product.innerText + " " +
-        (product.querySelector("img")?.alt || "")
-      ).toLowerCase();
+        (img ? img.alt : "")
+      ).toLowerCase().replace(/[^a-z0-9]/g, "");
 
-      product.style.display = text.includes(query) ? "" : "none";
+      const match = !query || terms.some(function (term) {
+        const clean = term.replace(/[^a-z0-9]/g, "");
+        const number = clean.replace(/^[a-z]+/, "");
+        return text.includes(clean) ||
+          (number.length >= 3 && text.includes(number));
+      });
+
+      product.style.display = match ? "" : "none";
+
+      if (match && query && !firstMatch) {
+        firstMatch = product;
+      }
     });
+
+    if (query && firstMatch) {
+      firstMatch.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    }
   });
 });
+  
 </script>
 <div class="products">
 <article class="product"><img src="catalogue/668-GD.jpg" alt="668 GD gold LED wall light"><div class="product-info"><div class="model">Model 668/GD</div><h3>Gold 3C LED Wall Light</h3><div class="specs">600 mm / 800 mm · Metal + Acrylic + Tube Profile · 3C LED</div><div class="price">₹3,000 (600 mm) · ₹4,000 (800 mm)</div><a class="order" href="https://wa.me/918595403090?text=I%20am%20interested%20in%20Model%20668%2FGD">Enquire on WhatsApp</a></div></article>
