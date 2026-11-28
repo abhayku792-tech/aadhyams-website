@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AADHYAMS Admin Dashboard</title>
+<style>
+body{margin:0;background:#f5f2eb;font-family:Arial;color:#211d16}
+header{background:#17130e;color:white;padding:22px;font-size:23px;letter-spacing:3px}
+header span{color:#d4af62}
+main{max-width:950px;margin:25px auto;padding:15px}
+.box{background:white;padding:20px;border-radius:12px;margin-bottom:20px;border:1px solid #e6dfd1}
+h2{font-family:Georgia;color:#9b793e}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 15px;box-sizing:border-box;border:1px solid #d8cdbb;border-radius:7px}
+button{padding:12px 17px;border:0;border-radius:7px;background:#17130e;color:white;font-weight:bold;margin:4px}
+.gold{background:#c8a45e;color:#17130e}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.item{border-bottom:1px solid #ddd;padding:14px 0}
+.item img{width:65px;height:65px;object-fit:cover;vertical-align:middle}
+small{color:#777}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>AADHYAMS <span>✦</span><br><small style="color:#d4af62;font-size:10px">SELLER DASHBOARD</small></header>
+<main>
+<div class="box">
+<h2>Admin Login</h2>
+<p>This is a local preview. Secure admin authentication is not connected.</p>
+<button class="gold" onclick="openPanel()">Open Dashboard Preview</button>
+</div>
+<div id="panel" hidden>
+<div class="box">
+<h2>Add / Edit Product</h2>
+<form id="form">
+<input type="hidden" id="editId">
+<div class="grid">
+<div>Product Name<input id="name" required placeholder="Product Name"></div>
+<div>Model Number<input id="model" required placeholder="Model Number"></div>
+<div>MRP (₹)<input id="mrp" type="number" min="0"></div>
+<div>Selling Price (₹)<input id="price" type="number" min="0"></div>
+<div>Stock Quantity<input id="stock" type="number" min="0" value="0"></div>
+<div>Status<select id="status"><option value="Draft">Draft</option><option value="Published">Published</option></select></div>
+</div>
+Description<textarea id="desc" placeholder="Product description"></textarea>
+Specifications<textarea id="specs" placeholder="Wattage, size, colour, material..."></textarea>
+Product Photos (multiple)<input id="photos" type="file" accept="image/*" multiple>
+<div id="photoNames"></div>
+<button class="gold" type="submit">Save Product</button>
+<button type="button" onclick="resetForm()">Clear Form</button>
+</form>
+</div>
+<div class="box">
+<h2>Recently Added Products</h2>
+<input id="search" placeholder="Search product or model..." oninput="render()">
+<div id="list"></div>
+<button class="gold" onclick="exportData()">Export Product Data</button>
+</div>
+</div>
+</main>
+<script>
+let products=JSON.parse(localStorage.getItem('aadhyamsProducts')||'[]');
+let selectedPhotos=[];
+function openPanel(){document.getElementById('panel').hidden=false;render()}
+function save(){localStorage.setItem('aadhyamsProducts',JSON.stringify(products))}
+function resetForm(){document.getElementById('form').reset();document.getElementById('editId').value='';selectedPhotos=[];document.getElementById('photoNames').textContent=''}
+document.getElementById('photos').addEventListener('change',e=>{
+selectedPhotos=Array.from(e.target.files).map(f=>f.name);
+document.getElementById('photoNames').textContent=selectedPhotos.join(', ');
+});
+document.getElementById('form').addEventListener('submit',e=>{
+e.preventDefault();
+let id=document.getElementById('editId').value||String(Date.now());
+let old=products.find(p=>p.id===id);
+let p={id,name:name.value,model:model.value,mrp:mrp.value,price:price.value,stock:stock.value,status:status.value,desc:desc.value,specs:specs.value,photos:selectedPhotos.length?selectedPhotos:(old?.photos||[])};
+let i=products.findIndex(x=>x.id===id);
+if(i<0)products.unshift(p);else products[i]=p;
+save();resetForm();render();alert('Product saved in this browser preview. Not live yet.');
+});
+function render(){
+let q=document.getElementById('search').value.toLowerCase();
+let arr=products.filter(p=>(p.name+' '+p.model).toLowerCase().includes(q));
+document.getElementById('list').innerHTML=arr.length?arr.map(p=>'<div class="item"><b>'+safe(p.name)+'</b> · '+safe(p.model)+'<br>MRP ₹'+safe(p.mrp)+' | Selling ₹'+safe(p.price)+'<br>Stock: '+safe(p.stock)+' | '+safe(p.status)+'<br><small>'+safe(p.specs)+'</small><br><button onclick="editProduct(\''+p.id+'\')">Edit</button><button onclick="deleteProduct(\''+p.id+'\')">Delete</button></div>').join(''):'No products added yet.';
+}
+function safe(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function editProduct(id){
+let p=products.find(x=>x.id===id);if(!p)return;
+editId.value=p.id;name.value=p.name;model.value=p.model;mrp.value=p.mrp;price.value=p.price;stock.value=p.stock;status.value=p.status;desc.value=p.desc;specs.value=p.specs;
+selectedPhotos=p.photos||[];photoNames.textContent=selectedPhotos.join(', ');window.scrollTo(0,0);
+}
+function deleteProduct(id){if(confirm('Delete this product?')){products=products.filter(p=>p.id!==id);save();render()}}
+function exportData(){
+let a=document.createElement('a');let url=URL.createObjectURL(new Blob([JSON.stringify(products,null,2)],{type:'application/json'}));a.href=url;a.download='aadhyams-products.json';a.click();URL.revokeObjectURL(url)
+}
+</script>
+</body>
+</html>
