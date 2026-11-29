@@ -423,7 +423,7 @@ document.querySelectorAll(".product").forEach(async (card) => {
   if (!grid || !search || typeof db === 'undefined') return;
 
   const { data, error } = await db.from('products')
-    .select('title,model,model_number,category,mrp,price,selling_price,images,photos')
+    .select('title,model,model_number,category,mrp,price,selling_price,stock,stock_quantity,images,photos,variants')
     .eq('is_published', true)
     .order('updated_at', { ascending: false });
 
@@ -432,19 +432,26 @@ document.querySelectorAll(".product").forEach(async (card) => {
     return;
   }
 
-  const cards = data.map(product => {
+  const fields = [
+    ['bodyColor', 'Body Colour'],
+    ['lightColor', 'Light Colour'],
+    ['watts', 'Wattage']
+  ];
+  const normalize = value => String(value ?? '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const formatPrice = amount => amount == null ? '' : '₹' + Number(amount).toLocaleString('en-IN');
+
+  const cards = (data || []).map(product => {
     const model = product.model || product.model_number || '';
+    const variants = Array.isArray(product.variants?.items) ? product.variants.items : [];
+    const defaultPhoto = product.images?.[0] || product.photos?.[0]?.url;
+    const defaultPrice = product.selling_price ?? product.price ?? product.mrp;
+
     const card = document.createElement('article');
     card.className = 'product';
 
-    const photo = product.images?.[0] || product.photos?.[0]?.url;
-    if (typeof photo === 'string' && /^https:\/\//i.test(photo)) {
-      const image = document.createElement('img');
-      image.src = photo;
-      image.alt = product.title;
-      image.loading = 'lazy';
-      card.append(image);
-    }
+    const image = document.createElement('img');
+    image.alt = product.title || '';
+    image.loading = 'lazy';
 
     const info = document.createElement('div');
     info.className = 'product-info';
@@ -455,26 +462,100 @@ document.querySelectorAll(".product").forEach(async (card) => {
     details.textContent = [model, product.category].filter(Boolean).join(' · ');
     const price = document.createElement('p');
     price.className = 'price';
-    const amount = product.selling_price ?? product.price ?? product.mrp;
-    if (amount != null) price.textContent = '₹' + Number(amount).toLocaleString('en-IN');
-    info.append(name, details, price);
-    card.append(info);
+    const stock = document.createElement('p');
+    const buyButton = document.createElement('a');
+    buyButton.className = 'order';
+    buyButton.textContent = 'Buy Now';
+
+    info.append(name, details);
+    const controls = variants.length ? fields.map(([key, caption]) => {
+      const label = document.createElement('label');
+      label.style.cssText = 'display:block;margin:8px 0';
+      const select = document.createElement('select');
+      select.style.cssText = 'display:block;width:100%;min-height:40px';
+      label.append(caption, select);
+      info.append(label);
+      return { key, label, select };
+    }) : [];
+
+    function showChoice(choice) {
+      const photo = choice?.photo || defaultPhoto;
+      if (typeof photo === 'string' && /^https:\/\//i.test(photo)) {
+        image.src = photo;
+        image.style.display = '';
+      } else {
+        image.removeAttribute('src');
+        image.style.display = 'none';
+      }
+
+      const amount = choice?.price ?? defaultPrice;
+      price.textContent = formatPrice(amount);
+
+      const quantity = choice?.stock ?? product.stock_quantity ?? product.stock;
+      stock.textContent = quantity == null ? '' :
+        Number(quantity) > 0 ? 'In stock · ' + quantity : 'Out of stock';
+
+      const message = [
+        'नमस्ते, मुझे यह प्रोडक्ट खरीदना है।',
+        'Product: ' + product.title,
+        model && 'Model: ' + model,
+        choice?.bodyColor && 'Body Colour: ' + choice.bodyColor,
+        choice?.lightColor && 'Light Colour: ' + choice.lightColor,
+        choice?.watts != null && 'Wattage: ' + choice.watts + 'W',
+        amount != null && 'Price: ' + formatPrice(amount)
+      ].filter(Boolean).join('\n');
+
+      buyButton.href = 'https://wa.me/918595403090?text=' + encodeURIComponent(message);
+    }
+
+    function updateOptions(changed = -1) {
+      let available = variants;
+      controls.forEach(({ key, label, select }, index) => {
+        const previous = select.value;
+        const values = [...new Set(available.map(item => String(item[key] ?? '')))];
+        if (index > changed) {
+          select.replaceChildren(...values.map(value =>
+            new Option(value ? value + (key === 'watts' ? 'W' : '') : '—', value)
+          ));
+          if (values.includes(previous)) select.value = previous;
+        }
+        label.style.display = values.length === 1 && values[0] === '' ? 'none' : 'block';
+        available = available.filter(item => String(item[key] ?? '') === select.value);
+      });
+      showChoice(available[0]);
+    }
+
+    controls.forEach(({ select }, index) => {
+      select.addEventListener('change', () => updateOptions(index));
+    });
+
+    info.append(price, stock, buyButton);
+    card.append(image, info);
     grid.append(card);
-    return { card, text: [product.title, model, product.category].join(' ') };
+    updateOptions();
+
+    const keywords = [
+      product.title, model, product.category,
+      ...variants.flatMap(item => [
+        item.bodyColor, item.lightColor, item.watts == null ? '' : item.watts + 'W'
+      ])
+    ];
+    return { card, text: normalize(keywords.join(' ')) };
   });
 
-  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
   function filterPublished() {
     const query = normalize(search.value);
     let firstMatch;
     cards.forEach(({ card, text }) => {
-      const matches = !query || normalize(text).includes(query);
+      const matches = !query || text.includes(query);
       card.style.display = matches ? '' : 'none';
       if (query && matches && !firstMatch) firstMatch = card;
     });
     firstMatch?.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+
   search.addEventListener('input', filterPublished);
   filterPublished();
 })();
-</script></body></html>
+</script>
+</body></html>
