@@ -36,7 +36,16 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 let allProducts=[],newFiles=[],oldImages=[],previewUrls=[];
 function setStatus(t){$('status').textContent=t}
-function slugify(s){return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'product-'+Date.now()}
+function slugify(title) {
+  const id = $('productId').value;
+  const existing = allProducts.find(product => String(product.id) === id);
+  if (existing?.slug) return existing.slug;
+
+  const model = $('model').value.trim();
+  const base = [title, model].join(' ').toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  return (base || 'product') + '-' + crypto.randomUUID();
+}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function cleanImages(p){if(Array.isArray(p.images))return p.images.filter(x=>typeof x==='string');if(Array.isArray(p.photos))return p.photos.map(x=>typeof x==='string'?x:x?.url).filter(Boolean);return []}
 function priceVal(x){return x==null?'':String(x)}
