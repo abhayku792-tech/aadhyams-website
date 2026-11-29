@@ -64,7 +64,215 @@ $('photos').onchange=()=>{const picked=Array.from($('photos').files||[]);const i
 function renderPreview(){clearPreviewUrls();$('preview').innerHTML='';oldImages.forEach((url,index)=>{const wrap=document.createElement('div');wrap.className='photo';const im=document.createElement('img');im.src=url;im.alt='Saved product photo';const b=document.createElement('button');b.type='button';b.className='danger';b.textContent='Remove';b.onclick=()=>{oldImages.splice(index,1);renderPreview()};wrap.append(im,b);$('preview').append(wrap)});newFiles.forEach(f=>{const wrap=document.createElement('div');wrap.className='photo';const im=document.createElement('img');const url=URL.createObjectURL(f);previewUrls.push(url);im.src=url;im.alt='New product photo';wrap.append(im);$('preview').append(wrap)})}
 async function uploadPhotos(){const urls=[...oldImages];for(const f of newFiles){const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=`${Date.now()}-${crypto.randomUUID()}.${ext}`;const {error}=await db.storage.from(BUCKET).upload(path,f,{upsert:false,contentType:f.type});if(error)throw new Error('Photo upload failed. Check product-images bucket and Storage policies: '+error.message);const {data}=db.storage.from(BUCKET).getPublicUrl(path);if(!data?.publicUrl)throw new Error('Photo URL could not be created.');urls.push(data.publicUrl)}return urls}
 function numberOrNull(id){const v=$(id).value.trim();if(v==='')return null;const n=Number(v);if(!Number.isFinite(n)||n<0)throw new Error($(id).previousElementSibling.textContent+' सही भरें।');return n}
-$('productForm').onsubmit=async e=>{e.preventDefault();if(!$('productForm').reportValidity())return;const title=$('title').value.trim(),stock=numberOrNull('stock'),mrp=numberOrNull('mrp'),price=numberOrNull('price'),discount=numberOrNull('discount');if(stock===null||!Number.isInteger(stock))return setStatus('Stock पूरा नंबर होना चाहिए।');if(discount!==null&&discount>100)return setStatus('Discount 0 से 100 के बीच होना चाहिए।');if(mrp!==null&&price!==null&&price>mrp)return setStatus('Selling Price, MRP से ज्यादा नहीं हो सकती।');$('saveBtn').disabled=true;$('clearBtn').disabled=true;try{setStatus('Uploading photos and saving product…');const images=await uploadPhotos();const published=$('published').value==='true';const model=$('model').value.trim(),category=$('category').value.trim(),description=$('description').value.trim(),specs=$('specs').value.trim();const id=$('productId').value;const payload={title,slug:slugify(title),model,category,description,specs,mrp,price,stock,images,variants:{discount:discount??0},is_published:published,model_number:model,selling_price:price,stock_quantity:stock,specifications:specs,photos:images.map(url=>({url})),status:published?'published':'draft',updated_at:new Date().toISOString()};let result;if(id){result=await db.from('products').update(payload).eq('id',id)}else{result=await db.from('products').insert(payload)}if(result.error)throw result.error;setStatus('Product saved successfully.');clearForm();await loadProducts()}catch(err){setStatus('Save failed: '+(err.message||String(err)))}finally{$('saveBtn').disabled=false;$('clearBtn').disabled=false}};
+const variantBox = document.createElement('fieldset');
+variantBox.style.cssText = 'margin:16px 0;padding:12px;min-width:0';
+variantBox.innerHTML = `
+  <legend>Product Variants</legend>
+  <div id="variantRows"></div>
+  <button type="button" class="light" id="addVariant">＋ Add Variant</button>
+`;
+$('saveBtn').before(variantBox);
+
+const variantFields = [
+  ['bodyColor', 'Body Colour', 'text'],
+  ['lightColor', 'Light Colour', 'text'],
+  ['watts', 'Wattage (W)', 'number'],
+  ['price', 'Selling Price (₹)', 'number'],
+  ['stock', 'Stock Quantity', 'number'],
+];
+
+function addVariantRow(item = {}) {
+  const row = document.createElement('fieldset');
+  row.style.cssText = 'margin:0 0 12px;padding:10px;min-width:0';
+  row.dataset.photo = item.photo || '';
+
+  for (const [key, caption, type] of variantFields) {
+    const label = document.createElement('label');
+    label.textContent = caption;
+    const input = document.createElement('input');
+    input.type = type;
+    input.dataset.field = key;
+    input.value = item[key] ?? '';
+
+    if (type === 'number') {
+      input.min = key === 'watts' ? '0.1' : '0';
+      input.step = key === 'stock' ? '1' : key === 'watts' ? 'any' : '0.01';
+      input.required = key === 'price' || key === 'stock';
+    } else {
+      input.maxLength = 80;
+    }
+
+    label.append(input);
+    row.append(label);
+  }
+
+  const photoLabel = document.createElement('label');
+  photoLabel.textContent = item.photo ? 'Replace Variant Photo' : 'Variant Photo';
+  const photo = document.createElement('input');
+  photo.type = 'file';
+  photo.accept = 'image/jpeg,image/png,image/webp,image/avif';
+  photoLabel.append(photo);
+
+  const remove = document.createElement('button');
+  remove.type = 'button';
+  remove.className = 'light';
+  remove.textContent = 'Remove Variant';
+  remove.onclick = () => row.remove();
+
+  row.append(photoLabel, remove);
+  $('variantRows').append(row);
+}
+
+$('addVariant').onclick = () => addVariantRow();
+$('productForm').addEventListener('reset', () => $('variantRows').replaceChildren());
+
+const fillProduct = fill;
+fill = function (product) {
+  fillProduct(product);
+  $('variantRows').replaceChildren();
+  if (Array.isArray(product.variants?.items)) {
+    product.variants.items.forEach(addVariantRow);
+  }
+};
+
+function readVariantRows() {
+  const combinations = new Set();
+
+  return Array.from($('variantRows').children, row => {
+    const [bodyColor, lightColor, watts, price, stock] = variantFields.map(
+      ([key]) => row.querySelector('[data-field="' + key + '"]').value.trim()
+    );
+
+    if (!bodyColor && !lightColor && !watts) {
+      throw new Error('हर Variant में बॉडी कलर, लाइट कलर या वॉटेज में से कुछ भरें।');
+    }
+
+    const wattage = watts ? Number(watts) : null;
+    const combination = JSON.stringify([
+      bodyColor.toLowerCase(), lightColor.toLowerCase(), wattage
+    ]);
+    if (combinations.has(combination)) {
+      throw new Error('एक ही रंग और वॉटेज का कॉम्बिनेशन दो बार डाला गया है।');
+    }
+    combinations.add(combination);
+
+    const input = row.querySelector('input[type="file"]');
+    const file = input.files[0];
+    if (file && (!/^image\/(jpeg|png|webp|avif)$/.test(file.type) ||
+        file.size > 10 * 1024 * 1024)) {
+      throw new Error('Variant फोटो JPG, PNG, WEBP या AVIF में और 10 MB तक होनी चाहिए।');
+    }
+
+    return {
+      row, input, file,
+      item: {
+        bodyColor, lightColor, watts: wattage,
+        price: Number(price), stock: Number(stock), photo: row.dataset.photo
+      }
+    };
+  });
+}
+
+async function uploadVariantPhotos(entries) {
+  const bucket = db.storage.from(BUCKET);
+
+  for (const { row, input, file, item } of entries) {
+    if (!file) continue;
+    const extension = file.type.split('/')[1];
+    const path = 'variants/' + crypto.randomUUID() + '.' + extension;
+    const { error } = await bucket.upload(path, file, {
+      upsert: false,
+      contentType: file.type
+    });
+    if (error) throw error;
+
+    item.photo = bucket.getPublicUrl(path).data.publicUrl;
+    row.dataset.photo = item.photo;
+    input.value = '';
+  }
+
+  return entries.map(({ item }) => item);
+}
+
+$('productForm').onsubmit = async function (event) {
+  event.preventDefault();
+  if (!$('productForm').reportValidity()) return;
+
+  const title = $('title').value.trim();
+  const model = $('model').value.trim();
+  const category = $('category').value.trim();
+  const description = $('description').value.trim();
+  const specs = $('specs').value.trim();
+  const stock = numberOrNull('stock');
+  const mrp = numberOrNull('mrp');
+  const price = numberOrNull('price');
+  const discount = numberOrNull('discount');
+  const published = $('published').value === 'true';
+  const id = $('productId').value;
+
+  if (!title) return setStatus('Product Name भरें।');
+  if (stock === null || !Number.isInteger(stock)) {
+    return setStatus('Stock पूरा नंबर होना चाहिए।');
+  }
+  if (discount !== null && discount > 100) {
+    return setStatus('Discount 0 से 100 के बीच होना चाहिए।');
+  }
+  if (mrp !== null && price !== null && price > mrp) {
+    return setStatus('Selling Price, MRP से ज्यादा नहीं हो सकती।');
+  }
+
+  $('saveBtn').disabled = true;
+  $('clearBtn').disabled = true;
+
+  try {
+    const entries = readVariantRows();
+    if (entries.length && !model) {
+      throw new Error('Variants जोड़ने के लिए Model Number भरें।');
+    }
+
+    setStatus('Uploading photos and saving product…');
+    const items = await uploadVariantPhotos(entries);
+    const images = await uploadPhotos();
+    const existing = allProducts.find(product => String(product.id) === id);
+
+    const payload = {
+      title,
+      slug: slugify(title),
+      model,
+      category,
+      description,
+      specs,
+      mrp,
+      price,
+      stock,
+      images,
+      variants: { ...existing?.variants, discount: discount ?? 0, items },
+      is_published: published,
+      model_number: model,
+      selling_price: price,
+      stock_quantity: stock,
+      specifications: specs,
+      photos: images.map(url => ({ url })),
+      status: published ? 'published' : 'draft',
+      updated_at: new Date().toISOString()
+    };
+
+    const products = db.from('products');
+    const { error } = id
+      ? await products.update(payload).eq('id', id)
+      : await products.insert(payload);
+    if (error) throw error;
+
+    clearForm();
+    setStatus('Product saved successfully.');
+    await loadProducts();
+  } catch (error) {
+    setStatus('Save failed: ' + (error.message || String(error)));
+  } finally {
+    $('saveBtn').disabled = false;
+    $('clearBtn').disabled = false;
+  }
+};
 db.auth.onAuthStateChange((_event,session)=>{const active=!!session;$('login').hidden=active;$('app').hidden=!active;$('logout').hidden=!active;if(active)setTimeout(loadProducts,0)});
 showSession();
 </script></body></html>
