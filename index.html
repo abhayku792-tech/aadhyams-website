@@ -580,4 +580,34 @@ document.querySelectorAll(".product").forEach(async (card) => {
   filterPublished();
 })();
 </script>
-</body></html>
+<script>
+document.querySelectorAll('#products .product, #cob-led .cob-card, #catalogue').forEach(item => {
+  if (Array.from(item.querySelectorAll('summary')).some(
+    label => label.textContent.trim() === 'Pay via UPI'
+  )) return;
+
+  const payment = document.createElement('details');
+  const label = document.createElement('summary');
+  label.className = 'order';
+  label.style.cursor = 'pointer';
+  label.textContent = 'Pay via UPI';
+
+  const instructions = document.createElement('p');
+  instructions.textContent = 'PhonePe / Google Pay: 8595403090. Confirm the model, total and delivery details on WhatsApp before paying.';
+
+  const copy = document.createElement('button');
+  copy.type = 'button';
+  copy.textContent = 'Copy UPI Number';
+  copy.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText('8595403090');
+      copy.textContent = 'Number copied';
+    } catch {
+      copy.textContent = 'Copy manually: 8595403090';
+    }
+  });
+
+  payment.append(label, instructions, copy);
+  (item.querySelector('.product-info') || item).append(payment);
+});
+</script></body></html>
