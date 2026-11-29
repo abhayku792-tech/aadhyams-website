@@ -2,80 +2,60 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AADHYAMS Seller Studio</title>
+<meta name="theme-color" content="#17130e"><title>AADHYAMS Seller Studio</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--ink:#17130e;--gold:#c8a45e;--line:#e7dfd1}
-*{box-sizing:border-box}body{margin:0;background:#f5f2eb;color:var(--ink);font-family:Arial,sans-serif}
-header{background:var(--ink);color:white;padding:17px 18px;display:flex;justify-content:space-between;align-items:center}
-.brand{font:24px Georgia,serif;letter-spacing:3px}.brand span,small{color:var(--gold)}small{display:block;font:10px Arial;letter-spacing:2px;margin-top:5px}
-main{max-width:1000px;margin:20px auto;padding:0 12px}.panel{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:15px}
-h2{font:25px Georgia,serif;color:#94713a;margin:0 0 14px}.muted{color:#766f63;font-size:13px;line-height:1.5}
-label{display:block;font-size:12px;font-weight:bold;margin:10px 0 5px}
-input,textarea,select{width:100%;padding:12px;border:1px solid #d8cdbb;border-radius:8px;background:white;font:14px Arial}
-textarea{min-height:80px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-button{border:0;border-radius:8px;padding:12px 15px;background:var(--ink);color:white;font-weight:bold;margin:5px 4px 5px 0}
-.gold{background:var(--gold);color:#17130e}.light{background:#eee8dc;color:#241f17}.danger{background:#9c2929}
-.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.item{display:grid;grid-template-columns:65px 1fr auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}
-.item img{width:65px;height:65px;object-fit:cover;border-radius:8px}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#eee8dc}
-#app[hidden],#login[hidden],#logout[hidden]{display:none}.preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.preview img{width:70px;height:70px;object-fit:cover;border-radius:8px}
-#status{font-size:13px;padding:8px 0;color:#6b572f}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.item{grid-template-columns:55px 1fr}.item img{width:55px;height:55px}.item .actions{grid-column:2}}
+:root{--ink:#17130e;--gold:#c8a45e;--line:#e7dfd1;--cream:#f5f2eb;--muted:#766f63}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font-family:Arial,sans-serif}header{background:var(--ink);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center}.brand{font:24px Georgia,serif;letter-spacing:3px}.brand span{color:var(--gold)}.brand small{display:block;color:var(--gold);font:10px Arial;letter-spacing:2px;margin-top:5px}main{max-width:1050px;margin:20px auto;padding:0 12px}.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}h2{font:25px Georgia,serif;color:#94713a;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}label{display:block;font-size:12px;font-weight:bold;margin:10px 0 5px}input,textarea,select{width:100%;padding:12px;border:1px solid #d8cdbb;border-radius:8px;background:#fff;font:14px Arial;color:var(--ink)}textarea{min-height:80px;resize:vertical}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}button{border:0;border-radius:8px;padding:12px 15px;background:var(--ink);color:#fff;font-weight:bold;margin:5px 4px 5px 0;cursor:pointer}.gold{background:var(--gold);color:var(--ink)}.light{background:#eee8dc;color:#241f17}.danger{background:#9c2929}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.item{display:grid;grid-template-columns:65px minmax(0,1fr) auto;gap:10px;align-items:center;border-top:1px solid var(--line);padding:12px 0}.item img{width:65px;height:65px;object-fit:cover;border-radius:8px}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#eee8dc}#app[hidden],#login[hidden],#logout[hidden]{display:none!important}.preview{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.photo{width:82px}.photo img{width:82px;height:82px;object-fit:cover;border-radius:8px;display:block}.photo button{width:100%;padding:7px 3px;font-size:11px}#status,#loginMsg{font-size:13px;padding:8px 0;color:#6b572f;white-space:pre-wrap}.hint{background:#fbf7ed;border:1px solid var(--line);padding:10px;border-radius:8px;margin:10px 0}.actions{white-space:nowrap}@media(max-width:620px){.grid{grid-template-columns:1fr}.item{grid-template-columns:55px minmax(0,1fr)}.item img{width:55px;height:55px}.item .actions{grid-column:2}.actions button{padding:8px 10px}}
 </style></head>
 <body>
-<header><div class="brand">AADHYAMS <span>✦</span><small>SELLER STUDIO</small></div><button id="logout" class="light" hidden>Logout</button></header>
+<header><div class="brand">AADHYAMS <span>✦</span><small>SELLER STUDIO</small></div><button id="logout" class="light" hidden type="button">Logout</button></header>
 <main>
-<section id="login" class="panel"><h2>Admin Login</h2><p class="muted">Supabase Authentication में बनाए गए admin email और password से login करें।</p>
-<label>Email</label><input id="email" type="email" autocomplete="username">
-<label>Password</label><input id="password" type="password" autocomplete="current-password">
-<button id="loginBtn" class="gold">Login to Dashboard</button><div id="loginMsg" class="muted"></div></section>
+<section id="login" class="panel"><h2>Admin Login</h2><p class="muted">Supabase Authentication में बनाए गए admin email और password से login करें।</p><label for="email">Email</label><input id="email" type="email" autocomplete="username" required><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" class="gold" type="button">Login to Dashboard</button><div id="loginMsg" class="muted" role="status"></div></section>
 <div id="app" hidden>
-<section class="panel"><div class="topline"><div><h2 id="formTitle">Add New Product</h2><div class="muted">Product, photos, price और stock manage करें।</div></div><button id="newBtn" class="light">＋ New Product</button></div>
-<form id="productForm"><input id="productId" type="hidden">
-<div class="grid">
-<div><label>Product Name *</label><input id="title" required placeholder="LX085/5*3+2W WL BK 3CCT"></div>
-<div><label>Model Number</label><input id="model" placeholder="LX085"></div>
-<div><label>Category</label><input id="category" placeholder="Wall Light / Mirror Light / COB"></div>
-<div><label>Stock Quantity</label><input id="stock" type="number" min="0" value="0"></div>
-<div><label>MRP (₹)</label><input id="mrp" type="number" min="0"></div>
-<div><label>Selling Price (₹)</label><input id="price" type="number" min="0"></div>
-<div><label>Discount (%)</label><input id="discount" type="number" min="0" max="100"></div>
-<div><label>Listing Status</label><select id="published"><option value="false">Draft</option><option value="true">Published</option></select></div></div>
-<label>Description</label><textarea id="description"></textarea>
-<label>Specifications / Features</label><textarea id="specs" placeholder="Wattage, colour, material, CCT..."></textarea>
-<label>Product Photos (multiple)</label><input id="photos" type="file" accept="image/*" multiple>
-<div id="preview" class="preview"></div><div id="status"></div>
-<button class="gold" type="submit">Save Product</button><button type="button" id="clearBtn" class="light">Clear Form</button>
-</form></section>
-<section class="panel"><div class="topline"><h2>Product Inventory</h2><input id="search" style="max-width:260px" placeholder="Search product..." ></div><div id="productList" class="muted">Loading products…</div></section>
+<section class="panel"><div class="topline"><div><h2 id="formTitle">Add New Product</h2><div class="muted">Product details, multiple photos, price, stock और listing status manage करें।</div></div><button id="newBtn" class="light" type="button">＋ New Product</button></div>
+<form id="productForm"><input id="productId" type="hidden"><div class="grid">
+<div><label for="title">Product Name *</label><input id="title" required maxlength="180" placeholder="LX085/5*3+2W WL BK 3CCT"></div>
+<div><label for="model">Model Number</label><input id="model" maxlength="100" placeholder="LX085"></div>
+<div><label for="category">Category</label><input id="category" maxlength="100" placeholder="Wall Light / Mirror Light / COB"></div>
+<div><label for="stock">Stock Quantity</label><input id="stock" type="number" min="0" step="1" value="0" required></div>
+<div><label for="mrp">MRP (₹)</label><input id="mrp" type="number" min="0" step="0.01"></div>
+<div><label for="price">Selling Price (₹)</label><input id="price" type="number" min="0" step="0.01"></div>
+<div><label for="discount">Discount (%)</label><input id="discount" type="number" min="0" max="100" step="0.01" value="0"></div>
+<div><label for="published">Listing Status</label><select id="published"><option value="false">Draft</option><option value="true">Published</option></select></div></div>
+<label for="description">Description</label><textarea id="description"></textarea><label for="specs">Specifications / Features</label><textarea id="specs" placeholder="Wattage, colour, material, CCT..."></textarea>
+<label for="photos">Product Photos (multiple)</label><input id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><div class="muted">अधिकतम 10 MB प्रति फोटो। Existing photos को Remove करके हटाया जा सकता है।</div><div id="preview" class="preview"></div><div id="status" role="status"></div>
+<button class="gold" type="submit" id="saveBtn">Save Product</button><button type="button" id="clearBtn" class="light">Clear Form</button></form></section>
+<section class="panel"><div class="topline"><h2>Product Inventory</h2><input id="search" type="search" style="max-width:280px" placeholder="Search name / model..."></div><div id="productList" class="muted">Loading products…</div></section>
 </div></main>
 <script>
-const SUPABASE_URL="https://kqeklmcywlobjpkotzrs.supabase.co";
-const SUPABASE_KEY="sb_publishable_-APGx6kHG3vtKSxjrP6vww_B3iMWFcY";
-const BUCKET="product-images";
+'use strict';
+const SUPABASE_URL='https://kqeklmcywlobjpkotzrs.supabase.co';
+const SUPABASE_KEY='sb_publishable_-APGx6kHG3vtKSxjrP6vww_B3iMWFcY';
+const BUCKET='product-images';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
-let allProducts=[],newFiles=[],oldImages=[];
-function msg(t){$("status").textContent=t}
-function slugify(s){return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
-function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function meta(p){let v=p.variants;if(Array.isArray(v))v=v[0]||{};return v&&typeof v==="object"?v:{}}
-async function showSession(){const {data:{session}}=await db.auth.getSession();$("login").hidden=!!session;$("app").hidden=!session;$("logout").hidden=!session;if(session)loadProducts()}
-$("loginBtn").onclick=async()=>{$("loginMsg").textContent="Logging in…";const {error}=await db.auth.signInWithPassword({email:$("email").value,password:$("password").value});$("loginMsg").textContent=error?error.message:"";if(!error)showSession()};
-$("logout").onclick=async()=>{await db.auth.signOut();showSession()};
-async function loadProducts(){ $("productList").textContent="Loading…";const {data,error}=await db.from("products").select("id,title,slug,stock,images,variants,is_published");if(error){$("productList").textContent="Load error: "+error.message;return}allProducts=data||[];render()}
-function render(){const q=$("search").value.toLowerCase();const rows=allProducts.filter(p=>(p.title||"").toLowerCase().includes(q)||String(meta(p).model||"").toLowerCase().includes(q));if(!rows.length){$("productList").textContent="No products found.";return}
-$("productList").innerHTML=rows.map(p=>{const v=meta(p),im=Array.isArray(p.images)?p.images[0]:"";return `<div class="item">${im?`<img src="${esc(im)}">`:'<span class="pill">No photo</span>'}<div><b>${esc(p.title)}</b> <span class="pill">${p.is_published?"Published":"Draft"}</span><div class="muted">Model: ${esc(v.model||"-")} · Stock: ${p.stock??0} · MRP ₹${v.mrp??"-"} · Price ₹${v.price??"-"}</div></div><div class="actions"><button class="light" data-edit="${esc(p.id)}">Edit</button><button class="danger" data-del="${esc(p.id)}">Delete</button></div></div>`}).join("")}
-$("productList").onclick=async e=>{const id=e.target.dataset.edit,del=e.target.dataset.del;if(id){const p=allProducts.find(x=>String(x.id)===String(id));if(p)fill(p)}if(del&&confirm("Delete this product?")){const {error}=await db.from("products").delete().eq("id",del);if(error)alert(error.message);else loadProducts()}};
-function fill(p){const v=meta(p);$("productId").value=p.id;$("title").value=p.title||"";$("model").value=v.model||"";$("category").value=v.category||"";$("stock").value=p.stock??0;$("mrp").value=v.mrp??"";$("price").value=v.price??"";$("discount").value=v.discount??"";$("description").value=v.description||"";$("specs").value=v.specs||"";$("published").value=String(!!p.is_published);oldImages=Array.isArray(p.images)?[...p.images]:[];newFiles=[];$("photos").value="";preview();$("formTitle").textContent="Edit Product";window.scrollTo(0,0)}
-function clearForm(){$("productForm").reset();$("productId").value="";$("stock").value=0;$("published").value="false";newFiles=[];oldImages=[];$("preview").innerHTML="";$("formTitle").textContent="Add New Product";msg("")}
-$("clearBtn").onclick=clearForm;$("newBtn").onclick=clearForm;$("search").oninput=render;
-$("photos").onchange=()=>{newFiles=Array.from($("photos").files||[]);preview()};
-function preview(){$("preview").innerHTML="";oldImages.forEach(u=>{const i=document.createElement("img");i.src=u;$("preview").appendChild(i)});newFiles.forEach(f=>{const i=document.createElement("img");i.src=URL.createObjectURL(f);$("preview").appendChild(i)})}
-async function upload(){const urls=[...oldImages];for(const f of newFiles){const path=Date.now()+"-"+Math.random().toString(36).slice(2)+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"-");const {error}=await db.storage.from(BUCKET).upload(path,f);if(error)throw new Error("Photo upload: "+error.message);urls.push(db.storage.from(BUCKET).getPublicUrl(path).data.publicUrl)}return urls}
-$("productForm").onsubmit=async e=>{e.preventDefault();msg("Saving…");try{const images=await upload(),title=$("title").value.trim(),id=$("productId").value;
-const payload={title,slug:slugify(title),stock:Number($("stock").value||0),images,variants:{model:$("model").value.trim(),category:$("category").value.trim(),mrp:$("mrp").value===""?null:Number($("mrp").value),price:$("price").value===""?null:Number($("price").value),discount:$("discount").value===""?0:Number($("discount").value),description:$("description").value.trim(),specs:$("specs").value.trim()},is_published:$("published").value==="true"};
-const {error}=id?await db.from("products").update(payload).eq("id",id):await db.from("products").insert(payload);if(error)throw error;msg("Product saved.");clearForm();await loadProducts()}catch(err){msg("Save failed: "+err.message)}};
+let allProducts=[],newFiles=[],oldImages=[],previewUrls=[];
+function setStatus(t){$('status').textContent=t}
+function slugify(s){return s.toLowerCase().trim().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'product-'+Date.now()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cleanImages(p){if(Array.isArray(p.images))return p.images.filter(x=>typeof x==='string');if(Array.isArray(p.photos))return p.photos.map(x=>typeof x==='string'?x:x?.url).filter(Boolean);return []}
+function priceVal(x){return x==null?'':String(x)}
+async function showSession(){const {data,error}=await db.auth.getSession();if(error){$('loginMsg').textContent=error.message;return}const active=!!data.session;$('login').hidden=active;$('app').hidden=!active;$('logout').hidden=!active;if(active)await loadProducts()}
+$('loginBtn').onclick=async()=>{const email=$('email').value.trim(),password=$('password').value;if(!email||!password){$('loginMsg').textContent='Email और password भरें।';return}$('loginBtn').disabled=true;$('loginMsg').textContent='Logging in…';try{const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;$('loginMsg').textContent='';await showSession()}catch(e){$('loginMsg').textContent='Login failed: '+(e.message||e)}finally{$('loginBtn').disabled=false}};
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+$('logout').onclick=async()=>{const {error}=await db.auth.signOut();if(error)$('loginMsg').textContent=error.message;await showSession()};
+async function loadProducts(){ $('productList').textContent='Loading products…';const {data,error}=await db.from('products').select('id,title,slug,model,category,description,specs,mrp,price,stock,images,variants,is_published,model_number,selling_price,stock_quantity,specifications,photos,status,created_at').order('created_at',{ascending:false});if(error){$('productList').textContent='Load error: '+error.message;return}allProducts=data||[];render() }
+function render(){const q=$('search').value.toLowerCase().trim();const rows=allProducts.filter(p=>[p.title,p.model,p.model_number,p.category].some(v=>String(v||'').toLowerCase().includes(q)));if(!rows.length){$('productList').textContent='No products found.';return}$('productList').innerHTML=rows.map(p=>{const im=cleanImages(p)[0]||'';const model=p.model||p.model_number||'-';const stock=p.stock_quantity??p.stock??0;const price=p.selling_price??p.price;return `<div class="item">${im?`<img src="${esc(im)}" alt="Product photo">`:'<span class="pill">No photo</span>'}<div><b>${esc(p.title)}</b> <span class="pill">${p.is_published||p.status==='published'?'Published':'Draft'}</span><div class="muted">Model: ${esc(model)} · Stock: ${Number(stock)} · MRP ₹${esc(p.mrp??'-')} · Price ₹${esc(price??'-')}</div></div><div class="actions"><button class="light" type="button" data-edit="${esc(p.id)}">Edit</button><button class="danger" type="button" data-del="${esc(p.id)}">Delete</button></div></div>`}).join('')}
+$('productList').addEventListener('click',async e=>{const edit=e.target.closest('[data-edit]'),del=e.target.closest('[data-del]');if(edit){const p=allProducts.find(x=>String(x.id)===edit.dataset.edit);if(p)fill(p)}if(del&&confirm('इस product को permanently delete करना है?')){del.disabled=true;const {error}=await db.from('products').delete().eq('id',del.dataset.del);if(error)alert('Delete failed: '+error.message);else{clearForm();await loadProducts()}}});
+function fill(p){$('productId').value=p.id;$('title').value=p.title||'';$('model').value=p.model||p.model_number||'';$('category').value=p.category||'';$('stock').value=Number(p.stock_quantity??p.stock??0);$('mrp').value=priceVal(p.mrp);$('price').value=priceVal(p.selling_price??p.price);$('discount').value=priceVal(p.variants?.discount??0);$('description').value=p.description||'';$('specs').value=p.specs||p.specifications||'';$('published').value=String(!!p.is_published||p.status==='published');oldImages=cleanImages(p);newFiles=[];$('photos').value='';renderPreview();$('formTitle').textContent='Edit Product';setStatus('') ;window.scrollTo({top:0,behavior:'smooth'})}
+function clearForm(){ $('productForm').reset();$('productId').value='';$('stock').value=0;$('discount').value=0;$('published').value='false';newFiles=[];oldImages=[];$('photos').value='';clearPreviewUrls();$('preview').innerHTML='';$('formTitle').textContent='Add New Product';setStatus('') }
+$('clearBtn').onclick=clearForm;$('newBtn').onclick=clearForm;$('search').oninput=render;
+function clearPreviewUrls(){previewUrls.forEach(u=>URL.revokeObjectURL(u));previewUrls=[]}
+$('photos').onchange=()=>{const picked=Array.from($('photos').files||[]);const invalid=picked.find(f=>!/^image\/(jpeg|png|webp|avif)$/.test(f.type)||f.size>10*1024*1024);if(invalid){alert('केवल JPG, PNG, WEBP या AVIF फोटो चुनें। हर फोटो 10 MB से कम होनी चाहिए।');$('photos').value='';newFiles=[]}else newFiles=picked;renderPreview()};
+function renderPreview(){clearPreviewUrls();$('preview').innerHTML='';oldImages.forEach((url,index)=>{const wrap=document.createElement('div');wrap.className='photo';const im=document.createElement('img');im.src=url;im.alt='Saved product photo';const b=document.createElement('button');b.type='button';b.className='danger';b.textContent='Remove';b.onclick=()=>{oldImages.splice(index,1);renderPreview()};wrap.append(im,b);$('preview').append(wrap)});newFiles.forEach(f=>{const wrap=document.createElement('div');wrap.className='photo';const im=document.createElement('img');const url=URL.createObjectURL(f);previewUrls.push(url);im.src=url;im.alt='New product photo';wrap.append(im);$('preview').append(wrap)})}
+async function uploadPhotos(){const urls=[...oldImages];for(const f of newFiles){const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')||'jpg';const path=`${Date.now()}-${crypto.randomUUID()}.${ext}`;const {error}=await db.storage.from(BUCKET).upload(path,f,{upsert:false,contentType:f.type});if(error)throw new Error('Photo upload failed. Check product-images bucket and Storage policies: '+error.message);const {data}=db.storage.from(BUCKET).getPublicUrl(path);if(!data?.publicUrl)throw new Error('Photo URL could not be created.');urls.push(data.publicUrl)}return urls}
+function numberOrNull(id){const v=$(id).value.trim();if(v==='')return null;const n=Number(v);if(!Number.isFinite(n)||n<0)throw new Error($(id).previousElementSibling.textContent+' सही भरें।');return n}
+$('productForm').onsubmit=async e=>{e.preventDefault();if(!$('productForm').reportValidity())return;const title=$('title').value.trim(),stock=numberOrNull('stock'),mrp=numberOrNull('mrp'),price=numberOrNull('price'),discount=numberOrNull('discount');if(stock===null||!Number.isInteger(stock))return setStatus('Stock पूरा नंबर होना चाहिए।');if(discount!==null&&discount>100)return setStatus('Discount 0 से 100 के बीच होना चाहिए।');if(mrp!==null&&price!==null&&price>mrp)return setStatus('Selling Price, MRP से ज्यादा नहीं हो सकती।');$('saveBtn').disabled=true;$('clearBtn').disabled=true;try{setStatus('Uploading photos and saving product…');const images=await uploadPhotos();const published=$('published').value==='true';const model=$('model').value.trim(),category=$('category').value.trim(),description=$('description').value.trim(),specs=$('specs').value.trim();const id=$('productId').value;const payload={title,slug:slugify(title),model,category,description,specs,mrp,price,stock,images,variants:{discount:discount??0},is_published:published,model_number:model,selling_price:price,stock_quantity:stock,specifications:specs,photos:images.map(url=>({url})),status:published?'published':'draft',updated_at:new Date().toISOString()};let result;if(id){result=await db.from('products').update(payload).eq('id',id)}else{result=await db.from('products').insert(payload)}if(result.error)throw result.error;setStatus('Product saved successfully.');clearForm();await loadProducts()}catch(err){setStatus('Save failed: '+(err.message||String(err)))}finally{$('saveBtn').disabled=false;$('clearBtn').disabled=false}};
+db.auth.onAuthStateChange((_event,session)=>{const active=!!session;$('login').hidden=active;$('app').hidden=!active;$('logout').hidden=!active;if(active)setTimeout(loadProducts,0)});
 showSession();
 </script></body></html>
