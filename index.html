@@ -529,7 +529,29 @@ document.querySelectorAll(".product").forEach(async (card) => {
       select.addEventListener('change', () => updateOptions(index));
     });
 
-    info.append(price, stock, buyButton);
+        const upi = document.createElement('details');
+    const upiLabel = document.createElement('summary');
+    upiLabel.className = 'order';
+    upiLabel.textContent = 'Pay via UPI';
+    upiLabel.style.cursor = 'pointer';
+
+    const upiInfo = document.createElement('p');
+    upiInfo.textContent = 'PhonePe / Google Pay: 8595403090. Verify the recipient before paying. Use Buy Now to share your delivery details on WhatsApp.';
+
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.textContent = 'Copy UPI Number';
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('8595403090');
+        copy.textContent = 'Number copied';
+      } catch {
+        copy.textContent = 'Copy manually: 8595403090';
+      }
+    });
+
+    upi.append(upiLabel, upiInfo, copy);
+    info.append(price, stock, buyButton, upi);
     card.append(image, info);
     grid.append(card);
     updateOptions();
