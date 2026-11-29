@@ -416,4 +416,65 @@ document.querySelectorAll(".product").forEach(async (card) => {
     </button>
   </div>
 </div>
-</body></html>
+<script>
+(async function () {
+  const grid = document.querySelector('#products .products');
+  const search = document.getElementById('productSearch');
+  if (!grid || !search || typeof db === 'undefined') return;
+
+  const { data, error } = await db.from('products')
+    .select('title,model,model_number,category,mrp,price,selling_price,images,photos')
+    .eq('is_published', true)
+    .order('updated_at', { ascending: false });
+
+  if (error) {
+    console.error('Could not load published products:', error.message);
+    return;
+  }
+
+  const cards = data.map(product => {
+    const model = product.model || product.model_number || '';
+    const card = document.createElement('article');
+    card.className = 'product';
+
+    const photo = product.images?.[0] || product.photos?.[0]?.url;
+    if (typeof photo === 'string' && /^https:\/\//i.test(photo)) {
+      const image = document.createElement('img');
+      image.src = photo;
+      image.alt = product.title;
+      image.loading = 'lazy';
+      card.append(image);
+    }
+
+    const info = document.createElement('div');
+    info.className = 'product-info';
+    const name = document.createElement('h3');
+    name.textContent = product.title;
+    const details = document.createElement('p');
+    details.className = 'model';
+    details.textContent = [model, product.category].filter(Boolean).join(' · ');
+    const price = document.createElement('p');
+    price.className = 'price';
+    const amount = product.selling_price ?? product.price ?? product.mrp;
+    if (amount != null) price.textContent = '₹' + Number(amount).toLocaleString('en-IN');
+    info.append(name, details, price);
+    card.append(info);
+    grid.append(card);
+    return { card, text: [product.title, model, product.category].join(' ') };
+  });
+
+  const normalize = value => value.toLowerCase().replace(/[^a-z0-9]/g, '');
+  function filterPublished() {
+    const query = normalize(search.value);
+    let firstMatch;
+    cards.forEach(({ card, text }) => {
+      const matches = !query || normalize(text).includes(query);
+      card.style.display = matches ? '' : 'none';
+      if (query && matches && !firstMatch) firstMatch = card;
+    });
+    firstMatch?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  search.addEventListener('input', filterPublished);
+  filterPublished();
+})();
+</script></body></html>
