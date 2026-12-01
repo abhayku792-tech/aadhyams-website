@@ -743,5 +743,44 @@ document.querySelectorAll('#products .product, #cob-led .cob-card, #catalogue').
 
   filterLights();
 })();
+</script>
+<script>
+(async () => {
+  const grid = document.querySelector('#products .products');
+  if (!grid) return;
+
+  try {
+    const response = await fetch('./catalogue-listings.html');
+    if (!response.ok) throw new Error('Catalogue file could not load');
+
+    const page = new DOMParser().parseFromString(
+      await response.text(),
+      'text/html'
+    );
+    const cards = [...page.querySelectorAll('.catalogue-item')];
+    if (cards.length !== 379) throw new Error('Catalogue is incomplete');
+
+    const modelKey = card => (card.querySelector('.model')?.textContent || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]/g, '');
+
+    const catalogueModels = new Set(cards.map(modelKey));
+    const oldCards = [...grid.querySelectorAll('.product')];
+
+    const listings = document.createDocumentFragment();
+    cards.forEach(card => listings.append(document.importNode(card, true)));
+    grid.append(listings);
+
+    oldCards.forEach(card => {
+      if (catalogueModels.has(modelKey(card))) card.remove();
+    });
+
+    document.getElementById('catalogue')?.remove();
+    document.querySelector('nav a[href="#catalogue"]')?.remove();
+    document.querySelector('a.catalogue-link')?.remove();
+  } catch (error) {
+    console.error('AADHYAMS catalogue:', error);
+  }
+})();
 </script></body>
 </html>
