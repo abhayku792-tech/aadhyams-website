@@ -774,10 +774,6 @@ document.querySelectorAll('#products .product, #cob-led .cob-card, #catalogue').
     oldCards.forEach(card => {
       if (catalogueModels.has(modelKey(card))) card.remove();
     });
-
-    document.getElementById('catalogue')?.remove();
-    document.querySelector('nav a[href="#catalogue"]')?.remove();
-    document.querySelector('a.catalogue-link')?.remove();
   } catch (error) {
     console.error('AADHYAMS catalogue:', error);
   }
