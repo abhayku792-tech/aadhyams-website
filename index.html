@@ -610,4 +610,138 @@ document.querySelectorAll('#products .product, #cob-led .cob-card, #catalogue').
   payment.append(label, instructions, copy);
   (item.querySelector('.product-info') || item).append(payment);
 });
-</script></body></html>
+</script>
+<style>
+  .light-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 20px;
+  }
+
+  .light-filters button {
+    min-height: 44px;
+    padding: 8px 15px;
+    border: 1px solid #a9987d;
+    border-radius: 24px;
+    background: #faf8f3;
+    color: #17130e;
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .light-filters button[aria-pressed="true"] {
+    background: #17130e;
+    color: #fff;
+  }
+
+  #products .product[hidden],
+  #products .products[hidden],
+  #cob-led[hidden] {
+    display: none !important;
+  }
+</style>
+
+<script>
+(() => {
+  const grid = document.querySelector('#products .products');
+  const search = document.getElementById('productSearch');
+  const cob = document.getElementById('cob-led');
+  const qty = document.getElementById('cob-qty');
+  if (!grid || !search || !cob || !qty) return;
+
+  qty.defaultValue = '1';
+  if (!qty.value) qty.value = '1';
+  qty.dispatchEvent(new Event('input', { bubbles: true }));
+
+  const heading = document.querySelector('#products h2');
+  if (heading) heading.textContent = 'Shop Lights';
+
+  const filters = document.createElement('div');
+  filters.className = 'light-filters';
+  filters.setAttribute('role', 'group');
+  filters.setAttribute('aria-label', 'Light categories');
+
+  const empty = document.createElement('p');
+  empty.setAttribute('role', 'status');
+  empty.textContent = 'No lights found. Try another search or category.';
+  grid.before(filters, empty);
+
+  let selected = 'all';
+  const normalize = text => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+  function filterLights(scroll = false) {
+    const query = normalize(search.value);
+    const terms = search.value.toLowerCase().match(/[a-z0-9]+/g) || [];
+    const matches = text => {
+      const key = normalize(text);
+      return key.includes(query) || terms.every(term => key.includes(term));
+    };
+
+    let firstMatch = null;
+
+    grid.querySelectorAll('.product').forEach(card => {
+      const title = card.querySelector('h3')?.textContent || '';
+      const model = card.querySelector('.model')?.textContent || '';
+      const alt = card.querySelector('img')?.alt || '';
+      const text = [title, model, alt].join(' ');
+
+      const categoryText = (title + ' ' + model).toLowerCase();
+      const category = /mirror|vanity/.test(categoryText) ? 'mirror' :
+        /\bcob\b|down[\s-]*light/.test(categoryText) ? 'cob' :
+        /wall|sconce/.test(categoryText) ? 'wall' : 'other';
+
+      card.style.removeProperty('display');
+      card.hidden = (selected !== 'all' && selected !== category) ||
+        !matches(text);
+
+      if (!card.hidden && !firstMatch) firstMatch = card;
+    });
+
+    cob.hidden = (selected !== 'all' && selected !== 'cob') ||
+      !matches('COB LED downlight LX065 5W 12W 18W black rose gold');
+
+    grid.hidden = !firstMatch;
+    empty.hidden = Boolean(firstMatch) || !cob.hidden;
+
+    if (scroll && query) {
+      const result = firstMatch || (cob.hidden ? empty : cob);
+      result.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  [
+    ['all', 'All Lights'],
+    ['mirror', 'Mirror Lights'],
+    ['wall', 'Wall Lights'],
+    ['cob', 'COB Lights']
+  ].forEach(([category, label]) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = label;
+    button.setAttribute('aria-pressed', String(category === selected));
+
+    button.addEventListener('click', () => {
+      selected = category;
+      filters.querySelectorAll('button').forEach(option => {
+        option.setAttribute('aria-pressed', String(option === button));
+      });
+      filterLights();
+    });
+
+    filters.append(button);
+  });
+
+  search.addEventListener('input', event => {
+    event.stopImmediatePropagation();
+    filterLights(true);
+  }, true);
+
+  new MutationObserver(() => filterLights()).observe(grid, {
+    childList: true
+  });
+
+  filterLights();
+})();
+</script></body>
+</html>
