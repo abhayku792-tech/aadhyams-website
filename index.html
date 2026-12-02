@@ -827,4 +827,33 @@ document.querySelectorAll('#products .product, #cob-led .cob-card, #catalogue').
     moveCategories();
   }
 })();
-</script>
+</script><script>
+document.addEventListener('click', function(e) {
+  const button = e.target.closest('button');
+  if (!button) return;
+
+  const name = button.textContent.trim();
+  const categories = [
+    'All Lights',
+    'Mirror Lights',
+    'Wall Lights',
+    'COB Lights'
+  ];
+
+  if (!categories.includes(name)) return;
+
+  setTimeout(function() {
+    const header = document.querySelector('header');
+    const products = document.querySelector('#products');
+
+    if (products) {
+      const offset = header ? header.offsetHeight : 0;
+      window.scrollTo({
+        top: products.getBoundingClientRect().top
+          + window.scrollY - offset - 10,
+        behavior: 'smooth'
+      });
+    }
+  }, 100);
+});
+        </script>
