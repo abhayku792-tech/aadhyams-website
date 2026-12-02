@@ -779,4 +779,52 @@ document.querySelectorAll('#products .product, #cob-led .cob-card, #catalogue').
   }
 })();
 </script></body>
-</html>
+<script>
+(function () {
+  function moveCategories() {
+    const buttons = [...document.querySelectorAll('button')];
+    const names = ['All Lights', 'Mirror Lights', 'Wall Lights', 'COB Lights'];
+    const tabs = names.map(name =>
+      buttons.find(b => b.textContent.trim() === name)
+    );
+
+    const header = document.querySelector('header');
+    if (!header || tabs.some(b => !b)) return;
+
+    const bar = document.createElement('div');
+    bar.style.cssText = `
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:5px;
+      padding:8px;
+      background:#fffdf9;
+      width:100%;
+      box-sizing:border-box;
+    `;
+
+    tabs.forEach(b => {
+      b.style.cssText += `
+        width:100%;
+        min-width:0;
+        margin:0;
+        padding:12px 2px;
+        font-size:12px;
+        border-radius:8px;
+        white-space:nowrap;
+      `;
+      bar.appendChild(b);
+    });
+
+    header.appendChild(bar);
+    header.style.position = 'sticky';
+    header.style.top = '0';
+    header.style.zIndex = '999';
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', moveCategories);
+  } else {
+    moveCategories();
+  }
+})();
+</script>
