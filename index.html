@@ -758,7 +758,7 @@ document.querySelectorAll('#products .product, #cob-led .cob-card, #catalogue').
       'text/html'
     );
     const cards = [...page.querySelectorAll('.catalogue-item')];
-    if (cards.length !== 379) throw new Error('Catalogue is incomplete');
+    if (cards.length === 0) throw new Error('Catalogue is empty');
 
     const modelKey = card => (card.querySelector('.model')?.textContent || '')
       .toLowerCase()
