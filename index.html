@@ -857,3 +857,271 @@ document.addEventListener('click', function(e) {
   }, 100);
 });
         </script>
+  <style>
+#ah-cart-btn{
+background:#17130e;
+color:white;
+padding:12px;
+border:0;
+border-radius:8px;
+font-weight:bold;
+cursor:pointer;
+white-space:nowrap;
+}
+.ah-add-cart{
+width:100%;
+padding:12px 5px;
+margin-top:10px;
+background:#d4af37;
+color:#17130e;
+border:0;
+border-radius:7px;
+font-weight:bold;
+cursor:pointer;
+}
+#ah-cart{
+position:fixed;
+inset:0;
+background:#fff;
+z-index:999999;
+padding:18px;
+overflow:auto;
+color:#17130e;
+}
+.ah-cart-item{
+display:flex;
+gap:12px;
+padding:15px 0;
+border-bottom:1px solid #ddd;
+}
+.ah-cart-item img{
+width:75px;
+height:90px;
+object-fit:contain;
+}
+#ah-cart button{
+padding:9px 14px;
+margin:4px;
+border:1px solid #d4af37;
+border-radius:6px;
+background:#fff;
+cursor:pointer;
+}
+</style>
+
+<script>
+(function(){
+
+let cart=[];
+try{
+cart=JSON.parse(
+localStorage.getItem('aadhyamsCart')||'[]'
+);
+if(!Array.isArray(cart)) cart=[];
+}catch(e){cart=[];}
+
+const money=n=>'₹'+Number(n).toLocaleString('en-IN');
+
+const btn=document.createElement('button');
+btn.id='ah-cart-btn';
+
+const nav=document.querySelector('header .nav');
+if(nav){
+nav.style.flexWrap='wrap';
+nav.appendChild(btn);
+}
+
+const panel=document.createElement('div');
+panel.id='ah-cart';
+panel.hidden=true;
+panel.innerHTML=`
+<h2>My Shopping Cart</h2>
+<button id="ah-close">✕ Close Cart</button>
+<div id="ah-items"></div>
+<h3 id="ah-total"></h3>
+<p>Delivery charges and availability will be confirmed before payment.</p>
+`;
+document.body.appendChild(panel);
+
+btn.onclick=()=>{panel.hidden=false;render();};
+panel.querySelector('#ah-close').onclick=()=>{
+panel.hidden=true;
+};
+
+function render(){
+try{
+localStorage.setItem(
+'aadhyamsCart',JSON.stringify(cart)
+);
+}catch(e){}
+
+btn.textContent='🛒 Cart ('+
+cart.reduce((s,p)=>s+p.qty,0)+')';
+
+const list=panel.querySelector('#ah-items');
+list.replaceChildren();
+
+if(!cart.length){
+list.textContent='Your cart is empty.';
+}
+
+cart.forEach((p,i)=>{
+const row=document.createElement('div');
+row.className='ah-cart-item';
+
+const img=document.createElement('img');
+img.src=p.image||'';
+img.alt=p.name;
+
+const info=document.createElement('div');
+const title=document.createElement('strong');
+title.textContent=p.name;
+const model=document.createElement('p');
+model.textContent=p.model;
+const price=document.createElement('p');
+price.textContent=money(p.price*p.qty);
+
+const minus=document.createElement('button');
+minus.textContent='−';
+minus.onclick=()=>{
+if(p.qty>1)p.qty--;
+render();
+};
+
+const qty=document.createElement('span');
+qty.textContent=p.qty;
+
+const plus=document.createElement('button');
+plus.textContent='+';
+plus.onclick=()=>{
+if(p.qty<999)p.qty++;
+render();
+};
+
+const remove=document.createElement('button');
+remove.textContent='Remove';
+remove.onclick=()=>{
+cart.splice(i,1);
+render();
+};
+
+info.append(title,model,price,minus,qty,plus,remove);
+row.append(img,info);
+list.appendChild(row);
+});
+
+panel.querySelector('#ah-total').textContent=
+'Total: '+money(
+cart.reduce((s,p)=>s+p.price*p.qty,0)
+);
+}
+
+function addItem(name,model,image,price,qty){
+if(!Number.isFinite(price)||price<=0){
+alert('Please confirm product price first.');
+return;
+}
+const key=JSON.stringify([name,model,image,price]);
+const old=cart.find(p=>p.key===key);
+if(old)old.qty=Math.min(999,old.qty+qty);
+else cart.push({key,name,model,image,price,qty});
+render();
+panel.hidden=false;
+}
+
+function install(){
+
+document.querySelectorAll('.product').forEach(card=>{
+
+if(card.querySelector('.ah-add-cart'))return;
+
+const info=card.querySelector('.product-info')||card;
+const add=document.createElement('button');
+add.className='ah-add-cart';
+add.textContent='🛒 Add to Cart';
+
+add.onclick=function(e){
+e.preventDefault();
+e.stopPropagation();
+
+const stock=info.innerText;
+if(/out of stock/i.test(stock)){
+alert('This product is out of stock.');
+return;
+}
+
+const name=card.querySelector('h3')?.textContent||'Light';
+let model=card.querySelector('.model')?.textContent||'';
+const image=card.querySelector('img')?.src||'';
+const priceText=card.querySelector('.price')?.textContent||'';
+
+const prices=[...priceText.matchAll(/₹\s*([\d,]+(?:\.\d+)?)/g)];
+
+if(!prices.length){
+alert('Price not available.');
+return;
+}
+
+let selected=0;
+if(prices.length>1){
+const choice=prompt(
+'Select price option:\n'+
+priceText+'\nEnter option number (1-'+prices.length+')'
+);
+if(choice===null)return;
+selected=Number(choice)-1;
+if(!Number.isInteger(selected)||!prices[selected])return;
+model+=' · Price option '+(selected+1);
+}
+
+const variants=[...card.querySelectorAll('select')]
+.map(s=>s.options[s.selectedIndex]?.textContent||'')
+.filter(Boolean).join(' / ');
+
+if(variants)model+=' · '+variants;
+
+const price=Number(prices[selected][1].replace(/,/g,''));
+
+addItem(name,model,image,price,1);
+};
+
+info.appendChild(add);
+});
+
+const cob=document.querySelector('.cob-form');
+
+if(cob&&!cob.querySelector('.ah-add-cart')){
+const add=document.createElement('button');
+add.className='ah-add-cart';
+add.textContent='🛒 Add to Cart';
+
+add.onclick=()=>{
+const watt=document.getElementById('cob-watt').value;
+const colour=document.getElementById('cob-colour').value;
+const qty=Math.max(1,Math.min(999,
+parseInt(document.getElementById('cob-qty').value)||1
+));
+const price=Number(
+document.getElementById('cob-price')
+.textContent.replace(/[^\d.]/g,'')
+);
+const images=document.querySelectorAll('.cob-card img');
+const image=images[
+colour.toLowerCase().includes('rose')?1:0
+]?.src||'';
+
+addItem('COB LED LX065',watt+' / '+colour,image,price,qty);
+};
+cob.appendChild(add);
+}
+}
+
+render();
+install();
+
+new MutationObserver(install).observe(
+document.body,{childList:true,subtree:true}
+);
+
+})();
+   </script>
